@@ -3,6 +3,7 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
 import { Subcategoria } from './subcategoria.entity';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Categoria } from './categoria.entity';
+import { Profesor } from './profesor.entity';
 
 @Schema({ 
   timestamps: true
@@ -118,6 +119,19 @@ export class Taller extends Document {
     required: true 
   })
   id_subcategoria: Subcategoria;
+
+  @ApiProperty({
+    description: 'ID del profesor que imparte el taller',
+    example: '507f1f77bcf86cd799439011',
+    required: true
+  })
+
+    @Prop({ 
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'Profesor',
+    required: true
+  })
+  id_profesor: Profesor;
   
 
   @ApiProperty({
@@ -157,6 +171,7 @@ export const TallerSchema = SchemaFactory.createForClass(Taller);
 
 // Índices
 TallerSchema.index({ id_subcategoria: 1 });
+TallerSchema.index({ id_profesor: 1 });
 TallerSchema.index({ estado: 1 });
 TallerSchema.index({ fecha_inicio: 1 });
 TallerSchema.index({ modalidad: 1 });

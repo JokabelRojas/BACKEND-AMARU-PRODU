@@ -1,3 +1,4 @@
+// create-talleres.dto.ts
 import { IsString, IsNotEmpty, IsOptional, IsMongoId, IsNumber, IsDateString, IsIn, Min, IsUrl } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
@@ -90,7 +91,7 @@ export class CreateTallerDto {
   @IsNotEmpty({ message: 'El cupo total es requerido' })
   cupo_total: number;
 
-    @ApiProperty({
+  @ApiProperty({
     description: 'ID de la categoría a la que pertenece el taller',
     example: '507f1f77bcf86cd799439010',
     required: true
@@ -107,6 +108,16 @@ export class CreateTallerDto {
   @IsMongoId()
   @IsNotEmpty({ message: 'El ID de subcategoría es requerido' })
   id_subcategoria: string;
+
+  // ✅ NUEVO: Agregar id_profesor al DTO
+  @ApiProperty({
+    description: 'ID del profesor que imparte el taller',
+    example: '507f1f77bcf86cd799439012',
+    required: true
+  })
+  @IsMongoId({ message: 'El ID del profesor debe ser un ObjectId válido' })
+  @IsNotEmpty({ message: 'El ID del profesor es requerido' })
+  id_profesor: string;
 
   @ApiPropertyOptional({
     description: 'Estado del taller',
@@ -127,5 +138,4 @@ export class CreateTallerDto {
   @IsUrl()
   @IsOptional()
   imagen_url?: string;
-
 }

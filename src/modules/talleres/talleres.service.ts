@@ -18,55 +18,65 @@ export class TalleresService {
     }
   }
 
-  async create(createTallerDto: CreateTallerDto): Promise<Taller> {
-    try {
-      this.validateMongoId(createTallerDto.id_categoria);
-      this.validateMongoId(createTallerDto.id_subcategoria);
+async create(createTallerDto: CreateTallerDto): Promise<Taller> {
+  try {
+    // Validar todos los IDs
+    this.validateMongoId(createTallerDto.id_categoria);
+    this.validateMongoId(createTallerDto.id_subcategoria);
+    this.validateMongoId(createTallerDto.id_profesor); // ✅ Nueva validación
 
-      if (new Date(createTallerDto.fecha_fin) <= new Date(createTallerDto.fecha_inicio)) {
-        throw new BadRequestException('La fecha de fin debe ser posterior a la fecha de inicio');
-      }
-
-      const tallerData = {
-        ...createTallerDto,
-        cupo_disponible: createTallerDto.cupo_total
-      };
-
-      const createdTaller = new this.tallerModel(tallerData);
-      const savedTaller = await createdTaller.save();
-
-      const taller = await this.tallerModel
-        .findById(savedTaller._id)
-        .populate('id_categoria')
-        .populate('id_subcategoria')
-        .exec();
-
-      if (!taller) throw new NotFoundException(`Taller con ID ${savedTaller._id} no encontrado`);
-
-      return taller;
-    } catch (error) {
-      if (error.name === 'ValidationError') throw new BadRequestException('Datos del taller inválidos');
-      if (error.name === 'CastError') throw new BadRequestException('ID de categoría o subcategoría inválido');
-      throw error;
+    if (new Date(createTallerDto.fecha_fin) <= new Date(createTallerDto.fecha_inicio)) {
+      throw new BadRequestException('La fecha de fin debe ser posterior a la fecha de inicio');
     }
-  }
 
-  async findAll(): Promise<Taller[]> {
-    return this.tallerModel
-      .find()
-      .populate('id_subcategoria')
-      .exec();
-  }
+    const tallerData = {
+      ...createTallerDto,
+      cupo_disponible: createTallerDto.cupo_total
+    };
 
-  async findOne(id: string): Promise<Taller> {
-    this.validateMongoId(id);
+    const createdTaller = new this.tallerModel(tallerData);
+    const savedTaller = await createdTaller.save();
+
+    // ✅ Populate completo incluyendo profesor
     const taller = await this.tallerModel
-      .findById(id)
+      .findById(savedTaller._id)
+      .populate('id_categoria')
       .populate('id_subcategoria')
+      .populate('id_profesor') // ✅ Nuevo populate
       .exec();
-    if (!taller) throw new NotFoundException(`Taller con ID ${id} no encontrado`);
+
+    if (!taller) throw new NotFoundException(`Taller con ID ${savedTaller._id} no encontrado`);
+
     return taller;
+  } catch (error) {
+    if (error.name === 'ValidationError') throw new BadRequestException('Datos del taller inválidos');
+    if (error.name === 'CastError') throw new BadRequestException('ID de categoría, subcategoría o profesor inválido');
+    throw error;
   }
+}
+
+// También actualizar el método findOne para incluir populate del profesor
+async findOne(id: string): Promise<Taller> {
+  this.validateMongoId(id);
+  const taller = await this.tallerModel
+    .findById(id)
+    .populate('id_categoria')
+    .populate('id_subcategoria')
+    .populate('id_profesor') // ✅ Nuevo populate
+    .exec();
+  if (!taller) throw new NotFoundException(`Taller con ID ${id} no encontrado`);
+  return taller;
+}
+
+// Actualizar findAll también
+async findAll(): Promise<Taller[]> {
+  return this.tallerModel
+    .find()
+    .populate('id_categoria')
+    .populate('id_subcategoria')
+    .populate('id_profesor') // ✅ Nuevo populate
+    .exec();
+}
 
   async update(id: string, updateTallerDto: UpdateTallerDto): Promise<Taller> {
     this.validateMongoId(id);
@@ -88,8 +98,10 @@ export class TalleresService {
 
     const existingTaller = await this.tallerModel
       .findByIdAndUpdate(id, updateData, { new: true })
-      .populate('id_subcategoria')
-      .exec();
+    .populate('id_categoria')
+    .populate('id_subcategoria')
+    .populate('id_profesor') // ✅ Nuevo
+    .exec();
 
     if (!existingTaller) throw new NotFoundException(`Taller con ID ${id} no encontrado`);
 
@@ -109,7 +121,9 @@ export class TalleresService {
     this.validateMongoId(idSubcategoria);
     return this.tallerModel
       .find({ id_subcategoria: idSubcategoria })
-      .populate('id_subcategoria')
+    .populate('id_categoria')
+    .populate('id_subcategoria')
+    .populate('id_profesor') // ✅ Nuevo
       .exec();
   }
 
@@ -201,4 +215,14 @@ export class TalleresService {
       .populate('id_subcategoria')
       .exec();
   }
+
+  async findByProfesor(id_profesor: string) {
+  return this.tallerModel
+    .find({ id_profesor })
+    .populate('id_profesor')
+    .populate('id_categoria')
+    .populate('id_subcategoria')
+    .sort({ fecha_inicio: 1 });
+}
+
 }

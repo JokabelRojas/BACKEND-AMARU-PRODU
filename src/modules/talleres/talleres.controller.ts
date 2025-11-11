@@ -62,6 +62,15 @@ export class TalleresController {
     return this.talleresService.findAll();
   }
 
+    @Get('profesor/:id')
+  @ApiOperation({
+    summary: 'Obtener talleres dictados por un profesor',
+    description: 'Retorna la lista de talleres que pertenecen al profesor indicado.',
+  })
+  findByProfesor(@Param('id') id: string) {
+    return this.talleresService.findByProfesor(id);
+  }
+
 
   @Get('filtrar/talleres')
   @ApiOperation({
@@ -296,4 +305,7 @@ export class TalleresController {
   async remove(@Param('id') id: string): Promise<void> {
     await this.talleresService.remove(id);
   }
+
+
+
 }

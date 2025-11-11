@@ -16,6 +16,7 @@ import { FestivalesModule } from './modules/festivales/festivales.module';
 import { InscripcionesModule } from './modules/inscripciones/inscripciones.module';
 import { DetalleInscripcionesModule } from './modules/detalle-inscripcion/detalle-inscripciones.module';
 import { PagosModule } from './modules/pagos/pagos.module';
+import { ProfesorModule } from './modules/profesores/profesores.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -43,7 +44,8 @@ import { PagosModule } from './modules/pagos/pagos.module';
     FestivalesModule,
     InscripcionesModule,
     DetalleInscripcionesModule,
-    PagosModule
+    PagosModule,
+    ProfesorModule
   ],
 })
 export class AppModule {}
